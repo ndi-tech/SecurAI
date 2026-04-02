@@ -1,0 +1,98 @@
+﻿services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: seccurai-postgres
+    environment:
+      POSTGRES_DB: seccurai
+      POSTGRES_USER: seccurai
+      POSTGRES_PASSWORD: seccurai123
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - seccurai-network
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: seccurai-redis
+    ports:
+      - "6380:6379"
+    networks:
+      - seccurai-network
+    restart: unless-stopped
+
+  minio:
+    image: minio/minio:latest
+    container_name: seccurai-minio
+    command: server /data --console-address ":9001"
+    ports:
+      - "9002:9000"
+      - "9003:9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin123
+    volumes:
+      - minio_data:/data
+    networks:
+      - seccurai-network
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: seccurai-prometheus
+    ports:
+      - "9091:9090"
+    volumes:
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+    networks:
+      - seccurai-network
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: seccurai-grafana
+    ports:
+      - "3002:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - prometheus
+    networks:
+      - seccurai-network
+    restart: unless-stopped
+
+  api:
+    build: ./platform/api
+    container_name: seccurai-api
+    ports:
+      - "8002:8000"
+    environment:
+      - DATABASE_URL=postgresql://seccurai:seccurai123@postgres:5433/seccurai
+      - REDIS_HOST=redis
+      - REDIS_PORT=6380
+    volumes:
+      - ./platform/api:/app
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - seccurai-network
+    restart: unless-stopped
+
+networks:
+  seccurai-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  minio_data:
+  prometheus_data:
+  grafana_data:
+

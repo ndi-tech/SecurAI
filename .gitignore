@@ -1,0 +1,43 @@
+﻿# Environment variables (contains API keys!)
+.env
+.env.local
+.env.production
+
+# Python
+__pycache__/
+*.py[cod]
+*.so
+.Python
+venv/
+env/
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Docker
+*.pid
+docker-compose.override.yml
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs and reports
+logs/
+reports/
+*.log
+
+# Database
+*.db
+*.sqlite
+
+# Secrets
+secrets/
+*.key
+*.pem
